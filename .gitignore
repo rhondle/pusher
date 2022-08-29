@@ -1,0 +1,4 @@
+*.cfg
+*.bak
+go.sum
+pusher
