@@ -10,7 +10,11 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-const configFile = "pusher.cfg"
+var (
+	configFile string = "pusher.cfg"
+	message string
+)
+
 
 type config struct {
 	Token	string
@@ -18,10 +22,17 @@ type config struct {
 }
 
 func main() {
-        if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "Must specify message")
+	argc := len(os.Args)
+
+	if argc == 3 {		// with config
+		configFile = os.Args[1]
+		message = os.Args[2]
+	} else if argc == 2 {	// without config
+		message = os.Args[1]
+	} else {
+		fmt.Fprintln(os.Stderr, "Usage: pusher [config] <message>")
 		os.Exit(1)
-        }
+	}
 
 	if _, err := os.Stat(configFile); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -38,11 +49,13 @@ func main() {
 	values := url.Values{}
 	values.Set("token", cfg.Token)
 	values.Set("user", cfg.User)
-	values.Set("message", os.Args[1])
+	values.Set("message", message)
 
 	resp, err := http.PostForm("https://api.pushover.net/1/messages.json", values)
 	if err != nil {
-		log.Fatal(err)
+		log.Println(err)
 	}
+
 	defer resp.Body.Close()
 }
+
