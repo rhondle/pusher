@@ -16,18 +16,24 @@ var (
 )
 
 
-type config struct {
-	Token	string
-	User	string
-}
+type (
+	config struct {
+		Notify    map[string]users
+	}
+
+	users struct {
+		Token	string
+		User	string
+	}
+)
 
 func main() {
 	argc := len(os.Args)
 
-	if argc == 3 {		// with config
+	if argc == 3 {				// with config file
 		configFile = os.Args[1]
 		message = os.Args[2]
-	} else if argc == 2 {	// without config
+	} else if argc == 2 {			// without config file
 		message = os.Args[1]
 	} else {
 		fmt.Fprintln(os.Stderr, "Usage: pusher [config] <message>")
@@ -46,16 +52,20 @@ func main() {
 		os.Exit(1)
 	}
 
-	values := url.Values{}
-	values.Set("token", cfg.Token)
-	values.Set("user", cfg.User)
-	values.Set("message", message)
+	// send a notification to each recipient
+	for id, user := range(cfg.Notify) {
 
-	resp, err := http.PostForm("https://api.pushover.net/1/messages.json", values)
-	if err != nil {
-		log.Println(err)
+		values := url.Values{}
+		values.Set("token", user.Token)
+		values.Set("user", user.User)
+		values.Set("message", message)
+
+		resp, err := http.PostForm("https://api.pushover.net/1/messages.json", values)
+		if err != nil {
+			log.Println(id, err)
+		}
+
+		defer resp.Body.Close()
 	}
-
-	defer resp.Body.Close()
 }
 

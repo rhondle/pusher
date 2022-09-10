@@ -1,2 +1,18 @@
+#
+# Pusher Configuration File
+#
+# Specify one or more users/applications to send pushover alerts to
+#
+
+[notify]
+
+[notify.User1]
+
 Token=" Application API Token "
 User=" Pushover User Key "
+
+#[notify.User2]
+#
+#Token=" Application API Token "
+#User=" Pushover User Key "
+
