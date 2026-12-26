@@ -1,5 +1,5 @@
 module github.com/rhondle/pusher
 
-go 1.18
+go 1.21
 
-require github.com/BurntSushi/toml v1.2.0
+require github.com/BurntSushi/toml v1.6.0
